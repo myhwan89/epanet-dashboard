@@ -13,8 +13,18 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-from epanet_engine import (STD_DIAM_MM, compare_results, has_demand_patterns, load_network, make_eps,
-                           network_geometry, run_model, sweep_summary, DEFAULT_DIURNAL)
+import time
+import epanet_engine as _eng
+
+# 클라우드에서 첫 접속이 동시에 들어오면 엔진 모듈이 아직 다 읽히지 않은 상태로 보일 수 있음
+# → 마지막에 정의되는 함수가 생길 때까지 잠깐 기다린다 (최대 30초)
+for _ in range(60):
+    if hasattr(_eng, "find_min_diameter"):
+        break
+    time.sleep(0.5)
+STD_DIAM_MM, DEFAULT_DIURNAL = _eng.STD_DIAM_MM, _eng.DEFAULT_DIURNAL
+compare_results, has_demand_patterns, load_network = _eng.compare_results, _eng.has_demand_patterns, _eng.load_network
+make_eps, network_geometry, run_model, sweep_summary = _eng.make_eps, _eng.network_geometry, _eng.run_model, _eng.sweep_summary
 
 st.set_page_config(page_title="EPANET 관망해석", page_icon="💧", layout="wide")
 
